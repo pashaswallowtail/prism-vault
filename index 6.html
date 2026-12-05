@@ -1,0 +1,1865 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Prism — Private Image Vault</title>
+<meta name="theme-color" content="#e8ecf3">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23b9a6ff'/%3E%3Cstop%20offset='.55'%20stop-color='%238f74ff'/%3E%3Cstop%20offset='1'%20stop-color='%236f8cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='64'%20height='64'%20rx='18'%20fill='url(%23g)'/%3E%3Cpath%20d='M32%2011l5.4%2013.2L50.6%2029%2037.4%2034.4%2032%2047.6%2026.6%2034.4%2013.4%2029%2026.6%2023.6z'%20fill='%23fff'/%3E%3C/svg%3E">
+<link rel="mask-icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cpath%20d='M32%2011l5.4%2013.2L50.6%2029%2037.4%2034.4%2032%2047.6%2026.6%2034.4%2013.4%2029%2026.6%2023.6z'%20fill='%238f74ff'/%3E%3C/svg%3E" color="#8f74ff">
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<style>
+/* ============ tokens ============ */
+:root{
+  --bg:#e8ecf3;
+  --bg-2:#e2e7ef;
+  --ink:#2c3446;
+  --ink-soft:#5b6579;
+  --muted:#8b96ab;
+  --line:rgba(140,155,180,.28);
+  --sh: 12px 12px 28px rgba(158,172,195,.55), -10px -10px 24px rgba(255,255,255,.95);
+  --sh-sm: 6px 6px 14px rgba(158,172,195,.5), -6px -6px 14px rgba(255,255,255,.92);
+  --sh-xs: 3px 3px 8px rgba(158,172,195,.45), -3px -3px 8px rgba(255,255,255,.9);
+  --in: inset 6px 6px 12px rgba(158,172,195,.55), inset -6px -6px 12px rgba(255,255,255,.92);
+  --in-sm: inset 4px 4px 8px rgba(158,172,195,.55), inset -4px -4px 8px rgba(255,255,255,.9);
+  --r-lg:26px; --r:20px; --r-sm:14px;
+  --mint:#2fc79a; --pink:#ff6fa5; --lav:#8f74ff; --sky:#4aa3f5; --lemon:#ffb84d; --coral:#ff8763;
+  --font:"Inter","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --display:"Manrope","Inter",-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font);color:var(--ink);background:var(--bg);
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  min-height:100vh;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(560px 460px at 8% -6%, rgba(143,116,255,.30), transparent 62%),
+    radial-gradient(520px 420px at 96% 4%, rgba(255,111,165,.26), transparent 64%),
+    radial-gradient(680px 520px at 52% 108%, rgba(47,199,154,.22), transparent 64%),
+    radial-gradient(420px 380px at 88% 78%, rgba(74,163,245,.16), transparent 66%);
+}
+body.locked{overflow:hidden}
+::selection{background:rgba(143,116,255,.28)}
+button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--lav);text-decoration:none}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.icon{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icon.sm{width:15px;height:15px}
+.icon.lg{width:22px;height:22px}
+
+/* ============ top bar ============ */
+.topbar{position:sticky;top:0;z-index:40;padding:14px 18px 8px;}
+.bar{
+  max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:14px;
+  padding:10px 14px 10px 12px;border-radius:24px;
+  background:linear-gradient(145deg,#eef2f9,#e3e8f0);box-shadow:var(--sh);
+  position:relative;z-index:2;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{
+  width:42px;height:42px;border-radius:15px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(140deg,#b9a6ff,#8f74ff 55%,#6f8cff);color:#fff;
+  box-shadow:6px 6px 14px rgba(143,116,255,.38), -4px -4px 12px rgba(255,255,255,.9), inset 0 1px 0 rgba(255,255,255,.55);
+}
+.mark .icon{width:21px;height:21px;stroke-width:1.6}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand-txt b{font-family:var(--display);font-size:16px;letter-spacing:.16em;font-weight:800}
+.brand-txt span{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.bar-spacer{flex:1}
+.bar-search{display:flex;align-items:center;gap:9px;flex:0 1 320px;padding:10px 15px;border-radius:999px;background:var(--bg-2);box-shadow:var(--in);color:var(--muted)}
+.bar-search input{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--ink);font-size:13px}
+.bar-search input::placeholder{color:var(--muted)}
+
+/* account */
+.acc{display:flex;align-items:center;gap:10px;position:relative}
+.avatar{
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:linear-gradient(140deg,#ffd0b8,#ff9ec4 55%,#c9a6ff);color:#492a3c;
+  font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.02em;
+  box-shadow:5px 5px 13px rgba(158,172,195,.55), -5px -5px 13px rgba(255,255,255,.95), inset 0 1px 0 rgba(255,255,255,.7);
+  position:relative;transition:transform .18s ease;
+}
+.avatar:hover{transform:translateY(-1px)}
+.avatar.guest{background:var(--bg);color:var(--muted);box-shadow:var(--sh-sm), inset 0 0 0 1.5px rgba(140,155,180,.25)}
+.avatar .dot{position:absolute;right:1px;bottom:1px;width:11px;height:11px;border-radius:50%;background:#2fc79a;box-shadow:0 0 0 3px #e9edf4}
+.avatar .dot.off{background:#c3cbd9}
+.menu{
+  position:absolute;right:0;top:56px;width:262px;padding:16px;border-radius:22px;
+  background:linear-gradient(150deg,#f0f4fa,#e6ebf3);box-shadow:0 20px 44px rgba(120,136,165,.32), var(--sh-sm);
+  opacity:0;transform:translateY(-8px) scale(.98);pointer-events:none;transition:.2s ease;z-index:60;
+}
+.menu.open{opacity:1;transform:none;pointer-events:auto}
+.menu h4{margin:0 0 3px;font-family:var(--display);font-size:13.5px;font-weight:700;letter-spacing:.01em;word-break:break-all}
+.menu p{margin:0 0 14px;font-size:11.5px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.menu-row{display:flex;flex-direction:column;gap:8px}
+
+/* ============ layout ============ */
+.shell{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:10px 18px 60px;display:grid;grid-template-columns:258px minmax(0,1fr);gap:24px;align-items:start}
+.side{position:sticky;top:86px;display:flex;flex-direction:column;gap:16px}
+.card{background:linear-gradient(150deg,#edf1f8,#e3e8f1);border-radius:var(--r-lg);box-shadow:var(--sh);padding:18px}
+.side h3{margin:0 0 12px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.navlist{display:flex;flex-direction:column;gap:6px}
+.nav{
+  display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:15px;
+  color:var(--ink-soft);font-size:13.5px;font-weight:500;width:100%;text-align:left;
+  transition:.18s ease;border:1px solid transparent;
+}
+.nav .icon{color:#9aa5b8;transition:.18s ease}
+.nav:hover{background:rgba(255,255,255,.5)}
+.nav.active{background:var(--bg);box-shadow:var(--in-sm);color:var(--ink);font-weight:600}
+.nav.active .icon{color:var(--lav)}
+.nav .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav .cnt{font-size:11px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.7);border-radius:999px;padding:1px 7px;box-shadow:var(--sh-xs)}
+.nav.active .cnt{background:rgba(143,116,255,.14);color:#6f57d8;box-shadow:none}
+.coll-row{display:flex;align-items:center;gap:4px}
+.coll-act{opacity:0;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;color:#b3bccd;transition:.15s;flex:none}
+.coll-row:hover .coll-act,.coll-row:focus-within .coll-act{opacity:1}
+.coll-act:hover{background:rgba(143,116,255,.14);color:#7a63e6}
+.coll-act.del:hover{background:rgba(255,111,165,.14);color:#e2557f}
+.side-foot{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.storage-note{font-size:11px;color:var(--muted);line-height:1.55;padding:0 3px}
+.storage-note b{color:var(--ink-soft);font-weight:600}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#1c8a68;background:rgba(47,199,154,.16);padding:4px 9px;border-radius:999px;margin-bottom:9px}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:#2fc79a;box-shadow:0 0 0 3px rgba(47,199,154,.18)}
+.status.off{color:#8a5a05;background:rgba(255,184,77,.18)}
+.status.off::before{background:#ffb84d;box-shadow:0 0 0 3px rgba(255,184,77,.2)}
+
+/* hardcoded config: no connection UI anywhere */
+body.fixed-config #settingsBtn,
+body.fixed-config #authSettings{display:none!important}
+
+/* ============ buttons ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 18px;border-radius:999px;font-weight:600;font-size:13px;letter-spacing:.01em;
+  background:linear-gradient(150deg,#f2f5fa,#e2e7f0);color:var(--ink-soft);
+  box-shadow:var(--sh-sm);transition:transform .15s ease, box-shadow .15s ease, filter .15s;
+  white-space:nowrap;
+}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.02)}
+.btn:active{transform:translateY(0);box-shadow:var(--in-sm)}
+.btn.sm{padding:8px 14px;font-size:12.5px;border-radius:999px}
+.btn.block{width:100%}
+.btn.danger{color:#d8446e}
+.btn.danger:hover{background:linear-gradient(150deg,#ffe6ee,#ffd5e2);color:#bd2450;box-shadow:5px 5px 13px rgba(216,68,110,.22), -4px -4px 12px rgba(255,255,255,.9)}
+.btn.danger:active{box-shadow:inset 3px 3px 8px rgba(216,68,110,.2), inset -3px -3px 8px rgba(255,255,255,.8)}
+.btn.candy{color:#fff;border:1px solid rgba(255,255,255,.28);text-shadow:0 1px 1px rgba(0,0,0,.08)}
+.btn.candy .icon{stroke-width:1.9}
+.c-mint{background:linear-gradient(150deg,#63e6bb,#22b98c);box-shadow:5px 5px 14px rgba(34,185,140,.35), -4px -4px 12px rgba(255,255,255,.9), inset 0 1px 0 rgba(255,255,255,.5)}
+.c-pink{background:linear-gradient(150deg,#ffa6c6,#ff5f9c);box-shadow:5px 5px 14px rgba(255,95,156,.34), -4px -4px 12px rgba(255,255,255,.9), inset 0 1px 0 rgba(255,255,255,.5)}
+.c-lav{background:linear-gradient(150deg,#c1b1ff,#8871ff);box-shadow:5px 5px 14px rgba(136,113,255,.34), -4px -4px 12px rgba(255,255,255,.9), inset 0 1px 0 rgba(255,255,255,.5)}
+.c-sky{background:linear-gradient(150deg,#9ed2ff,#459df2);box-shadow:5px 5px 14px rgba(69,157,242,.32), -4px -4px 12px rgba(255,255,255,.9), inset 0 1px 0 rgba(255,255,255,.5)}
+.c-lemon{background:linear-gradient(150deg,#ffe08a,#ffb02e);color:#5b3d00;text-shadow:none;box-shadow:5px 5px 14px rgba(255,176,46,.32), -4px -4px 12px rgba(255,255,255,.9), inset 0 1px 0 rgba(255,255,255,.6)}
+.c-coral{background:linear-gradient(150deg,#ffb39a,#ff7857)}
+.candy:active{box-shadow:inset 3px 3px 9px rgba(0,0,0,.18), inset -3px -3px 9px rgba(255,255,255,.35)}
+.round{
+  width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(150deg,#f2f5fa,#e2e7f0);color:var(--ink-soft);box-shadow:var(--sh-xs);transition:.15s;
+}
+.round:hover{color:var(--ink);transform:translateY(-1px)}
+.round.on{box-shadow:var(--in-sm);color:var(--lav)}
+.round .icon{width:17px;height:17px}
+
+/* ============ content / toolbar ============ */
+.content{min-width:0}
+.head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:6px 4px 18px}
+.head h1{margin:0;font-family:var(--display);font-size:23px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.head h1 .badge{font-family:var(--font);font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--muted);background:rgba(255,255,255,.66);border-radius:999px;padding:3px 9px;box-shadow:var(--sh-xs)}
+.head p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.toolbar .grow{flex:1}
+.select{
+  appearance:none;padding:9px 34px 9px 14px;border-radius:999px;border:0;background-color:var(--bg-2);
+  box-shadow:var(--in-sm);color:var(--ink-soft);font-size:12.5px;font-weight:500;cursor:pointer;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b96ab' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;
+}
+.select:focus{outline:none;box-shadow:var(--in-sm),0 0 0 2px rgba(143,116,255,.3)}
+
+/* ============ grid ============ */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:18px}
+.tile{
+  position:relative;margin:0;border-radius:22px;overflow:hidden;background:#dfe5ee;
+  box-shadow:var(--sh-sm);aspect-ratio:1/1;
+  animation:pop .38s cubic-bezier(.2,.8,.3,1) both;
+}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.tile-open{display:block;width:100%;height:100%;padding:0}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:transform .5s cubic-bezier(.2,.8,.3,1), filter .3s, opacity .35s ease}
+.tile img.loaded{opacity:1}
+.tile{contain:layout paint}
+.tile:hover img{transform:scale(1.045)}
+.tile.is-hidden img{filter:grayscale(.7) brightness(.78)}
+.tile.trash img{filter:grayscale(.4) brightness(.9)}
+.tile-top{position:absolute;top:9px;left:9px;right:9px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;
+  background:rgba(255,255,255,.82);backdrop-filter:blur(8px);color:#414c62;font-size:10.5px;font-weight:600;letter-spacing:.02em;
+  box-shadow:0 2px 8px rgba(60,74,100,.14);
+}
+.chip .icon{width:12px;height:12px}
+.chip.col{background:rgba(143,116,255,.9);color:#fff}
+.chip.danger{background:rgba(255,248,251,.92);color:#c33f6d}
+.chip.danger .icon{color:#e2557f}
+.tile-bar{
+  position:absolute;left:0;right:0;bottom:0;padding:26px 10px 9px;display:flex;align-items:center;gap:6px;
+  background:linear-gradient(to top,rgba(24,30,44,.62),rgba(24,30,44,.28) 55%,transparent);
+  opacity:0;transform:translateY(6px);transition:.22s ease;
+}
+.tile:hover .tile-bar,.tile:focus-within .tile-bar{opacity:1;transform:none}
+.tile-name{flex:1;min-width:0;color:#fff;font-size:11.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.mini{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);transition:.15s}
+.mini:hover{background:rgba(255,255,255,.34)}
+.mini .icon{width:14px;height:14px}
+.mini.warn:hover{background:rgba(255,84,120,.8)}
+
+/* empty */
+.empty{display:none;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:64px 24px;border-radius:var(--r-lg);background:linear-gradient(150deg,#edf1f8,#e3e8f1);box-shadow:var(--sh)}
+.empty.show{display:flex}
+.empty .orb{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:var(--bg);box-shadow:var(--in);color:#b0bbcd}
+.empty .orb .icon{width:34px;height:34px;stroke-width:1.4}
+.empty h3{margin:0;font-family:var(--display);font-size:16px;font-weight:700}
+.empty p{margin:0;color:var(--muted);font-size:12.5px;max-width:340px}
+.skeleton{border-radius:22px;aspect-ratio:1/1;background:linear-gradient(100deg,#e4e9f1,#eef2f8,#e4e9f1);background-size:220% 100%;animation:shim 1.4s infinite;box-shadow:var(--sh-sm)}
+@keyframes shim{from{background-position:120% 0}to{background-position:-20% 0}}
+
+/* ============ dropzone ============ */
+.drop{
+  position:fixed;inset:0;z-index:70;display:none;place-items:center;
+  background:rgba(228,233,242,.72);backdrop-filter:blur(10px);
+}
+.drop.on{display:grid}
+.drop-in{
+  width:min(520px,86vw);padding:44px 28px;border-radius:34px;text-align:center;
+  background:linear-gradient(150deg,#f1f5fb,#e1e7f0);box-shadow:var(--sh), 0 0 0 2px rgba(143,116,255,.35) inset;
+  border:2px dashed rgba(143,116,255,.4);
+}
+.drop-in .orb{width:92px;height:92px;margin:0 auto 18px;border-radius:28px;display:grid;place-items:center;background:var(--bg);box-shadow:var(--in);color:var(--lav)}
+.drop-in .orb .icon{width:38px;height:38px}
+.drop-in h2{margin:0 0 6px;font-family:var(--display);font-size:20px;font-weight:800}
+.drop-in p{margin:0;color:var(--muted);font-size:13px}
+
+/* ============ lightbox ============ */
+.lb{position:fixed;inset:0;z-index:80;display:none;padding:20px 20px 16px;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.lb.on{display:flex}
+.lb-bg{position:absolute;inset:0;background:rgba(214,221,232,.78);backdrop-filter:blur(16px) saturate(1.1)}
+.lb-stage{position:relative;z-index:2;flex:1 1 auto;min-height:0;width:min(1080px,94vw);display:flex;align-items:center;justify-content:center}
+.lb-stage img{max-width:100%;max-height:100%;border-radius:20px;box-shadow:0 30px 70px rgba(52,64,88,.4);object-fit:contain;background:#fff}
+.lb-info{position:relative;z-index:2;flex:0 0 auto;width:min(1080px,94vw);display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-radius:20px;background:linear-gradient(150deg,#f1f5fb,#e4e9f2);box-shadow:var(--sh)}
+.lb-meta{flex:1;min-width:150px;display:flex;flex-direction:column;gap:2px}
+.lb-meta b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lb-meta span{font-size:11px;color:var(--muted)}
+.lb-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:46px;height:46px;border-radius:16px;background:rgba(244,247,251,.9);box-shadow:var(--sh-sm);display:grid;place-items:center;color:var(--ink-soft)}
+.lb-nav:hover{color:var(--lav)}
+.lb-nav.prev{left:2%}
+.lb-nav.next{right:2%}
+.lb-close{position:absolute;top:2%;right:2%;z-index:3;width:44px;height:44px;border-radius:14px;background:rgba(244,247,251,.9);box-shadow:var(--sh-sm);display:grid;place-items:center;color:var(--ink-soft)}
+.lb-close:hover{color:#e2557f}
+
+/* ============ modal / gate ============ */
+.scrim{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:22px;background:rgba(206,214,227,.7);backdrop-filter:blur(14px);overflow:auto}
+.scrim.on{display:grid}
+.pane{width:min(470px,100%);padding:30px;border-radius:30px;background:linear-gradient(150deg,#f3f6fb,#e3e8f1);box-shadow:0 30px 70px rgba(96,112,140,.3), var(--sh-sm);position:relative}
+.pane.wide{width:min(680px,100%)}
+.pane h2{margin:0 0 6px;font-family:var(--display);font-size:19px;font-weight:800;letter-spacing:-.01em}
+.pane .sub{margin:0 0 22px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.pane .x{position:absolute;top:16px;right:16px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+.field label{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding-left:4px}
+.input{
+  width:100%;padding:13px 16px;border-radius:15px;border:0;background:var(--bg-2);
+  box-shadow:var(--in-sm);color:var(--ink);font-size:13.5px;outline:none;transition:.16s;
+}
+.input::placeholder{color:#a9b3c4}
+.input:focus{box-shadow:var(--in-sm),0 0 0 2px rgba(143,116,255,.35)}
+textarea.input{min-height:104px;resize:vertical;line-height:1.6}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+.hint{font-size:11px;color:var(--muted);line-height:1.6;padding:0 4px}
+.err{display:none;margin:0 0 12px;padding:10px 13px;border-radius:12px;background:rgba(255,95,156,.12);color:#c33f6d;font-size:12px;line-height:1.5}
+.err.on{display:block}
+.ok-msg{display:none;margin:0 0 12px;padding:10px 13px;border-radius:12px;background:rgba(47,199,154,.14);color:#1c8a68;font-size:12px}
+.ok-msg.on{display:block}
+details{margin-top:14px;border-radius:16px;background:rgba(255,255,255,.45);padding:12px 14px}
+details summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-soft);list-style:none;display:flex;align-items:center;gap:7px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"";width:0;height:0;border-left:5px solid #9aa5b8;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:.2s}
+details[open] summary::before{transform:rotate(90deg)}
+.sql-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.sql-tools .btn{font-size:11.5px;padding:7px 12px}
+pre.sql{
+  margin:12px 0 0;padding:14px;border-radius:12px;background:#2b3244;color:#d7e2f2;font-size:10.5px;line-height:1.65;
+  overflow:auto;max-height:250px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;
+}
+.gate-lock{width:64px;height:64px;border-radius:22px;display:grid;place-items:center;margin-bottom:18px;background:var(--bg);box-shadow:var(--sh-sm);color:var(--lav)}
+.gate-lock .icon{width:26px;height:26px}
+
+/* ============ diagnostics ============ */
+.local-banner{position:fixed;left:0;right:0;top:0;z-index:120;display:none;align-items:flex-start;gap:9px;
+  padding:11px 14px;background:linear-gradient(150deg,#ffe0e8,#ffc9d8);color:#8c1f3d;
+  font-size:12px;line-height:1.5;box-shadow:0 8px 22px rgba(140,31,61,.18)}
+.local-banner.on{display:flex}
+.local-banner b{font-weight:700}
+.local-banner .x{margin-left:auto;color:#a83a56;flex:none}
+body.has-banner .topbar{padding-top:64px}
+.diag-fab{position:fixed;right:16px;bottom:16px;z-index:96;width:46px;height:46px;border-radius:16px;
+  display:grid;place-items:center;background:linear-gradient(150deg,#f2f5fa,#e2e7f0);color:#7d8798;
+  box-shadow:var(--sh-sm)}
+.diag-fab:hover{color:#7a63e6}
+.diag{position:fixed;right:16px;bottom:72px;z-index:97;width:min(340px,92vw);max-height:64vh;overflow:auto;
+  padding:16px;border-radius:22px;background:linear-gradient(150deg,#f2f6fc,#e4e9f2);
+  box-shadow:0 22px 50px rgba(96,112,140,.30), var(--sh-xs);display:none}
+.diag.on{display:block}
+.diag h4{margin:0 0 10px;font-family:var(--display);font-size:13px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:7px}
+.diag dl{margin:0 0 12px;display:grid;grid-template-columns:auto 1fr;gap:7px 10px;font-size:11.5px}
+.diag dt{color:var(--muted);white-space:nowrap}
+.diag dd{margin:0;color:var(--ink-soft);word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+.diag .dlist{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--bg-2);box-shadow:var(--in-sm);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;line-height:1.65;color:var(--ink-soft);
+  white-space:pre-wrap;word-break:break-word;max-height:190px;overflow:auto}
+.diag .verdict{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(255,184,77,.16);color:#8a5a05;font-size:11.5px;line-height:1.55}
+.diag .verdict.bad{background:rgba(255,95,156,.13);color:#a3204a}
+.diag .verdict.good{background:rgba(47,199,154,.15);color:#17795c}
+.diag .row2{display:flex;gap:8px;flex-wrap:wrap}
+.diag .btn{padding:8px 12px;font-size:12px}
+
+/* ============ toasts ============ */
+.toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:9px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
+#lb.on ~ .toasts{bottom:104px}
+.toast{
+  display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;
+  background:linear-gradient(150deg,#f4f7fc,#e5eaf2);box-shadow:0 14px 34px rgba(96,112,140,.24), var(--sh-xs);
+  font-size:12.5px;font-weight:500;color:var(--ink-soft);animation:tin .26s ease both;
+}
+.toast .icon{color:var(--mint)}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.progress{width:min(340px,86vw);padding:14px 16px;border-radius:18px;background:linear-gradient(150deg,#f4f7fc,#e5eaf2);box-shadow:0 14px 34px rgba(96,112,140,.24);pointer-events:auto}
+.progress b{display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--ink-soft);margin-bottom:9px}
+.track{height:8px;border-radius:999px;background:rgba(140,155,180,.22);overflow:hidden;box-shadow:var(--in-sm)}
+.track i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#8f74ff,#ff6fa5);transition:width .25s ease}
+
+/* demo banner */
+.banner{display:none;align-items:center;gap:10px;margin:0 4px 16px;padding:11px 15px;border-radius:16px;background:rgba(255,184,77,.16);color:#8a5a05;font-size:12px;font-weight:500;box-shadow:var(--sh-xs)}
+.banner.on{display:flex}
+.banner .icon{color:#d79a24;flex:none}
+
+/* responsive */
+@media (max-width:980px){
+  .shell{grid-template-columns:1fr;gap:18px;padding:8px 14px 50px}
+  .side{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .side .card{min-width:250px;flex:none;padding:14px}
+  .side .card.foot-card{display:none}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:14px}
+  .bar-search{flex:1 1 130px}
+}
+@media (max-width:620px){
+  .topbar{padding:10px 12px 6px}
+  .brand-txt span{display:none}
+  .bar{gap:9px;padding:8px 10px;border-radius:20px;flex-wrap:wrap}
+  .bar-spacer{display:none}
+  .brand{flex:1}
+  .acc{margin-left:auto}
+  .bar-search{order:3;flex:1 0 100%;padding:9px 13px}
+  .shell{padding-left:12px;padding-right:12px;gap:12px}
+  .side{gap:10px;margin:0 -12px;padding:2px 12px 6px}
+  .side .card{min-width:0;flex:none;padding:0;background:none;box-shadow:none;border-radius:0;display:flex;align-items:center;gap:6px}
+  .side h3{display:none}
+  .side .navlist{flex-direction:row;gap:7px}
+  .side .nav{width:auto;padding:9px 13px;border-radius:999px;background:rgba(255,255,255,.6);box-shadow:var(--sh-xs);font-size:12.5px;gap:7px}
+  .side .nav.active{background:var(--bg);box-shadow:var(--in-sm)}
+  .side .nav .cnt{display:none}
+  .side .nav .icon{width:15px;height:15px}
+  .coll-row{gap:0}
+  .coll-act{display:none}
+  .side-foot{margin:0;flex:none}
+  .side-foot .btn{padding:9px 13px;border-radius:999px}
+  .side-foot .btn span{display:none}
+  .foot-card{display:none}
+  .head h1{font-size:19px}
+  .head{gap:8px;margin-bottom:14px}
+  .head > div:first-child{flex:1 0 100%}
+  .head .btn{flex:1}
+  .head #emptyTrashBtn{flex:0 0 auto;margin-left:auto}
+  .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .tile-radius,.tile{border-radius:18px}
+  .pane{padding:24px 20px;border-radius:24px}
+  .lb{padding:12px;gap:9px}
+  .lb-stage{width:100%;height:calc(100vh - 210px)}
+  .lb-nav{display:none}
+  .lb-info{padding:11px 12px;gap:9px;width:100%}
+  .lb-tools{width:100%}
+  .lb-tools .btn{flex:1}
+  .tile-bar{opacity:1;transform:none;padding:22px 8px 7px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ icon sprite ============ -->
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.6 6.6 2.9-6.6 2.9L12 21.5l-2.9-6.6L2.5 12l6.6-2.9z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16.5V4.2"/><path d="M7.6 8.6L12 4.2l4.4 4.4"/><path d="M4 15.5v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.2 13.4a4.2 4.2 0 0 0 5.9 0l2.6-2.6a4.2 4.2 0 0 0-5.9-5.9l-1.3 1.3"/><path d="M13.8 10.6a4.2 4.2 0 0 0-5.9 0l-2.6 2.6a4.2 4.2 0 0 0 5.9 5.9l1.3-1.3"/></symbol>
+  <symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M3 7.2A2.2 2.2 0 0 1 5.2 5h3.6l2 2.2h8A2.2 2.2 0 0 1 21 9.4v7.4A2.2 2.2 0 0 1 18.8 19H5.2A2.2 2.2 0 0 1 3 16.8z"/><path d="M12 11.4v4.4"/><path d="M9.8 13.6h4.4"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20.2l.7-3.9 10.6-10.6a2.1 2.1 0 0 1 3 3L7.7 19.4z"/><path d="M14.6 6.6l2.8 2.8"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.2A2.2 2.2 0 0 1 5.2 5h3.6l2 2.2h8A2.2 2.2 0 0 1 21 9.4v7.4A2.2 2.2 0 0 1 18.8 19H5.2A2.2 2.2 0 0 1 3 16.8z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="7.4" height="7.4" rx="2.4"/><rect x="13.4" y="3.2" width="7.4" height="7.4" rx="2.4"/><rect x="3.2" y="13.4" width="7.4" height="7.4" rx="2.4"/><rect x="13.4" y="13.4" width="7.4" height="7.4" rx="2.4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.4 12S6.2 5.6 12 5.6 21.6 12 21.6 12 17.8 18.4 12 18.4 2.4 12 2.4 12z"/><circle cx="12" cy="12" r="2.9"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.9 5.9A9.8 9.8 0 0 1 12 5.6c5.8 0 9.6 6.4 9.6 6.4a17 17 0 0 1-2.6 3.4"/><path d="M6.4 7.9A17.6 17.6 0 0 0 2.4 12S6.2 18.4 12 18.4a9.6 9.6 0 0 0 3.4-.6"/><path d="M10 10a2.9 2.9 0 0 0 4 4"/><path d="M3.4 3.4l17.2 17.2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9.4 7V5.2h5.2V7"/><path d="M6.2 7l.9 12.1h9.8L17.8 7"/><path d="M10.2 11v4.6"/><path d="M13.8 11v4.6"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8.4 3.2H5.2A2 2 0 0 0 3.2 5.2v3.2"/><path d="M15.6 3.2h3.2a2 2 0 0 1 2 2v3.2"/><path d="M8.4 20.8H5.2a2 2 0 0 1-2-2v-3.2"/><path d="M15.6 20.8h3.2a2 2 0 0 0 2-2v-3.2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.4 6.4l11.2 11.2"/><path d="M17.6 6.4L6.4 17.6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.6 5.8L8.4 12l6.2 6.2"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.4 5.8L15.6 12l-6.2 6.2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="M16 16l4.4 4.4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14.6 3.8h3.2a2 2 0 0 1 2 2v12.4a2 2 0 0 1-2 2h-3.2"/><path d="M10 8.4L6.2 12l3.8 3.6"/><path d="M6.2 12H15"/></symbol>
+  <symbol id="i-login" viewBox="0 0 24 24"><path d="M9.4 3.8H6.2a2 2 0 0 0-2 2v12.4a2 2 0 0 0 2 2h3.2"/><path d="M14 8.4L17.8 12 14 15.6"/><path d="M17.8 12H8.6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.2v13.6"/><path d="M5.2 12h13.6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.4"/><circle cx="8.6" cy="9.6" r="1.5"/><path d="M3.6 17l4.6-4.4 3.6 3.4 3-2.6 4.6 4.2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.4" y="10.4" width="15.2" height="10.2" rx="3.2"/><path d="M8 10.4V8a4 4 0 0 1 8 0v2.4"/><path d="M12 14.6v2.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.8 12.6l4.8 4.8L19.4 6.6"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M3.8 4.6v4.8h4.8"/><path d="M4.1 9.2a8.4 8.4 0 1 1 1.3 8"/><path d="M12 8.4V12l2.6 1.6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.6" y="8.6" width="11.6" height="11.6" rx="3"/><path d="M15.4 5.6A2 2 0 0 0 13.4 3.6H6a2.4 2.4 0 0 0-2.4 2.4v7.4c0 .9.6 1.65 1.4 1.9"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7.4h9"/><path d="M17.6 7.4H20"/><path d="M4 16.6h4.4"/><path d="M13 16.6h7"/><circle cx="15.3" cy="7.4" r="2.1"/><circle cx="10.7" cy="16.6" r="2.1"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.8v10.4"/><path d="M8 10.4l4 4 4-4"/><path d="M4.4 18.2v.6a1.8 1.8 0 0 0 1.8 1.8h11.6a1.8 1.8 0 0 0 1.8-1.8v-.6"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.8" rx="7.6" ry="3"/><path d="M4.4 5.8v12.4c0 1.66 3.4 3 7.6 3s7.6-1.34 7.6-3V5.8"/><path d="M4.4 12c0 1.66 3.4 3 7.6 3s7.6-1.34 7.6-3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><path d="M12 8.2v.6"/></symbol>
+</svg>
+
+<!-- ============ top bar ============ -->
+<div class="topbar">
+  <div class="bar">
+    <div class="brand">
+      <div class="mark"><svg class="icon"><use href="#i-logo"/></svg></div>
+      <div class="brand-txt"><b>PRISM</b><span>private image vault</span></div>
+    </div>
+    <div class="bar-spacer"></div>
+    <label class="bar-search" for="q">
+      <svg class="icon sm"><use href="#i-search"/></svg>
+      <input id="q" type="search" placeholder="Search images" autocomplete="off">
+    </label>
+    <div class="acc">
+      <button class="avatar guest" id="avatarBtn" aria-haspopup="true" aria-expanded="false" title="Account">
+        <svg class="icon"><use href="#i-user"/></svg>
+        <i class="dot off" id="accDot"></i>
+      </button>
+      <div class="menu" id="accMenu">
+        <h4 id="accName">Not signed in</h4>
+        <p id="accSub">Vault locked</p>
+        <div class="menu-row" id="accActions"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ shell ============ -->
+<div class="shell">
+  <aside class="side">
+    <div class="card">
+      <h3><span>Library</span></h3>
+      <div class="navlist" id="libNav">
+        <button class="nav active" data-nav="all"><svg class="icon"><use href="#i-grid"/></svg><span class="lbl">All images</span><span class="cnt" id="cntAll">0</span></button>
+        <button class="nav" data-nav="hidden"><svg class="icon"><use href="#i-eye-off"/></svg><span class="lbl">Hidden</span><span class="cnt" id="cntHidden">0</span></button>
+        <button class="nav" data-nav="trash"><svg class="icon"><use href="#i-trash"/></svg><span class="lbl">Recently deleted</span><span class="cnt" id="cntTrash">0</span></button>
+      </div>
+      <div style="height:18px"></div>
+      <h3><span>Collections</span><span class="cnt" id="cntColl">0</span></h3>
+      <div class="navlist" id="collNav"></div>
+      <div class="side-foot">
+        <button class="btn sm candy c-lav block" id="newCollBtn"><svg class="icon sm"><use href="#i-folder-plus"/></svg><span>New collection</span></button>
+      </div>
+    </div>
+    <div class="card foot-card">
+      <h3><span>Storage</span></h3>
+      <div class="storage-note" id="storageNote">
+        <b>Supabase</b> bucket <b>gallery</b> — private objects, signed URLs, row-level security per account.
+      </div>
+      <div class="side-foot">
+        <button class="btn sm block" id="settingsBtn"><svg class="icon sm"><use href="#i-sliders"/></svg><span>Connection</span></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="head">
+      <div>
+        <h1><span id="viewTitle">All images</span> <span class="badge" id="viewCount">0</span></h1>
+        <p id="viewSub">Drop files anywhere, paste a link, or pick from your device.</p>
+      </div>
+      <div style="flex:1"></div>
+      <button class="btn sm" id="renameCollBtn" style="display:none"><svg class="icon sm"><use href="#i-edit"/></svg><span>Rename</span></button>
+      <button class="btn sm danger" id="delCollBtn" style="display:none"><svg class="icon sm"><use href="#i-trash"/></svg><span>Delete</span></button>
+      <button class="btn sm danger" id="emptyTrashBtn" style="display:none"><svg class="icon sm"><use href="#i-trash"/></svg><span>Empty trash</span></button>
+      <button class="btn" id="urlBtn"><svg class="icon sm"><use href="#i-link"/></svg><span>Add by link</span></button>
+      <button class="btn candy c-mint" id="uploadBtn"><svg class="icon sm"><use href="#i-upload"/></svg><span>Upload</span></button>
+    </div>
+
+    <div class="banner" id="demoBanner">
+      <svg class="icon sm"><use href="#i-info"/></svg>
+      <span>Demo vault — everything stays in this tab. Connect Supabase to store images and keep them private.</span>
+    </div>
+
+    <div class="toolbar">
+      <select class="select" id="sortSel" aria-label="Sort">
+        <option value="new">Newest first</option>
+        <option value="old">Oldest first</option>
+        <option value="name">Name A–Z</option>
+      </select>
+      <div class="grow"></div>
+      <span class="hint" id="dropHint">Up to 200 images per drop</span>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">
+      <div class="orb"><svg class="icon"><use href="#i-image"/></svg></div>
+      <h3 id="emptyTitle">Your vault is empty</h3>
+      <p id="emptyText">Drag images here, use Upload, or add a direct link. Everything is visible only to you.</p>
+      <button class="btn candy c-mint" id="emptyUpload"><svg class="icon sm"><use href="#i-upload"/></svg><span>Upload images</span></button>
+    </div>
+  </main>
+</div>
+
+<!-- ============ dropzone ============ -->
+<div class="drop" id="drop">
+  <div class="drop-in">
+    <div class="orb"><svg class="icon"><use href="#i-upload"/></svg></div>
+    <h2>Drop to add</h2>
+    <p>JPEG, PNG, WebP, GIF, AVIF — up to 200 files at once</p>
+  </div>
+</div>
+
+<!-- ============ lightbox ============ -->
+<div class="lb" id="lb">
+  <div class="lb-bg" data-close></div>
+  <div class="lb-stage">
+    <button class="lb-close" data-close title="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    <button class="lb-nav prev" id="lbPrev" title="Previous"><svg class="icon"><use href="#i-left"/></svg></button>
+    <img id="lbImg" alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'/%3E">
+    <button class="lb-nav next" id="lbNext" title="Next"><svg class="icon"><use href="#i-right"/></svg></button>
+  </div>
+  <div class="lb-info">
+    <div class="lb-meta"><b id="lbName">—</b><span id="lbSub"></span></div>
+    <div class="lb-tools">
+      <select class="select" id="lbColl" aria-label="Collection"></select>
+      <button class="btn sm" id="lbHide"><svg class="icon sm"><use href="#i-eye-off"/></svg><span>Hide</span></button>
+      <button class="btn sm" id="lbRestore" style="display:none"><svg class="icon sm"><use href="#i-restore"/></svg><span>Restore</span></button>
+      <button class="btn sm" id="lbDel" style="color:#d8446e"><svg class="icon sm"><use href="#i-trash"/></svg><span>Delete</span></button>
+      <button class="btn sm danger" id="lbPurge" style="display:none"><svg class="icon sm"><use href="#i-trash"/></svg><span>Delete forever</span></button>
+      <a class="btn sm" id="lbOpen" target="_blank" rel="noopener"><svg class="icon sm"><use href="#i-download"/></svg><span>Open</span></a>
+    </div>
+  </div>
+</div>
+
+<!-- ============ setup / gate ============ -->
+<div class="scrim" id="setup">
+  <div class="pane">
+    <h2>Connect your vault</h2>
+    <p class="sub">Prism keeps images in your own Supabase project. Paste the project URL and the anon key — they stay in this browser.</p>
+    <div class="field"><label for="sbUrl">Project URL</label><input class="input" id="sbUrl" placeholder="https://xxxx.supabase.co" spellcheck="false"></div>
+    <div class="field"><label for="sbKey">Anon public key</label><input class="input" id="sbKey" placeholder="eyJhbGciOi..." spellcheck="false"></div>
+    <p class="err" id="setupErr"></p>
+    <div class="row">
+      <button class="btn candy c-lav" id="setupSave"><svg class="icon sm"><use href="#i-check"/></svg><span>Connect</span></button>
+      <button class="btn" id="setupDemo"><span>Preview demo</span></button>
+    </div>
+    <details>
+      <summary><span>Database setup (run once in Supabase SQL editor)</span></summary>
+      <div class="sql-tools">
+        <button class="btn sm candy c-lav" id="copySql"><svg class="icon sm"><use href="#i-copy"/></svg><span>Copy SQL</span></button>
+        <a class="btn sm" href="https://supabase.com/dashboard" target="_blank" rel="noopener"><svg class="icon sm"><use href="#i-link"/></svg><span>Open dashboard</span></a>
+      </div>
+      <pre class="sql" id="sqlBox">-- tables
+create table if not exists public.collections (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  name text not null,
+  created_at timestamptz default now()
+);
+create table if not exists public.images (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  collection_id uuid references public.collections(id) on delete set null,
+  path text, remote_url text, name text, size bigint,
+  width int, height int, is_hidden boolean default false,
+  deleted_at timestamptz,
+  created_at timestamptz default now()
+);
+-- already created the table earlier? run just this line:
+alter table public.images add column if not exists deleted_at timestamptz;
+alter table public.collections enable row level security;
+alter table public.images enable row level security;
+drop policy if exists "own collections" on public.collections;
+create policy "own collections" on public.collections
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "own images" on public.images;
+create policy "own images" on public.images
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- private bucket
+insert into storage.buckets (id, name, public)
+values ('gallery', 'gallery', false) on conflict (id) do nothing;
+drop policy if exists "own files read" on storage.objects;
+create policy "own files read" on storage.objects for select
+  using (bucket_id = 'gallery' and auth.uid()::text = (storage.foldername(name))[1]);
+drop policy if exists "own files write" on storage.objects;
+create policy "own files write" on storage.objects for insert
+  with check (bucket_id = 'gallery' and auth.uid()::text = (storage.foldername(name))[1]);
+drop policy if exists "own files delete" on storage.objects;
+create policy "own files delete" on storage.objects for delete
+  using (bucket_id = 'gallery' and auth.uid()::text = (storage.foldername(name))[1]);</pre>
+    </details>
+  </div>
+</div>
+
+<div class="scrim" id="auth">
+  <div class="pane">
+    <h2 id="authTitle">Sign in</h2>
+    <p class="sub">This vault is private. Only the account that owns it can open the images.</p>
+    <p class="err" id="authErr"></p>
+    <p class="ok-msg" id="authOk"></p>
+    <div class="field"><label for="authEmail">Email</label><input class="input" id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" spellcheck="false"></div>
+    <div class="field"><label for="authPass">Password</label><input class="input" id="authPass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn candy c-pink" id="authGo"><svg class="icon sm"><use href="#i-login"/></svg><span>Sign in</span></button>
+      <button class="btn" id="authFlip"><span>Create account</span></button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn sm" id="authReset"><span>Forgot password</span></button>
+      <div style="flex:1"></div>
+      <button class="btn sm" id="authSettings"><svg class="icon sm"><use href="#i-sliders"/></svg><span>Connection</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="prompt">
+  <div class="pane">
+    <button class="round x" data-close><svg class="icon sm"><use href="#i-x"/></svg></button>
+    <h2 id="promptTitle">New collection</h2>
+    <p class="sub" id="promptSub">Group images into a collection.</p>
+    <div class="field" id="promptField"><label for="promptInput" id="promptLabel">Name</label><textarea class="input" id="promptInput" placeholder="Editorial, Portraits, Textures…"></textarea></div>
+    <p class="err" id="promptErr"></p>
+    <div class="row end"><button class="btn" data-close><span>Cancel</span></button><button class="btn candy c-lav" id="promptGo"><span>Create</span></button></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<!-- ============ diagnostics ============ -->
+<div class="local-banner" id="localBanner">
+  <svg class="icon sm" style="margin-top:1px"><use href="#i-info"/></svg>
+  <span><b>Opened as a local file.</b> Browsers block network requests from <code>file://</code> pages, so nothing can load — this is not a database problem. Put this page on https:// (GitHub Pages) and open that address.</span>
+  <button class="x" id="localBannerX" aria-label="Dismiss"><svg class="icon sm"><use href="#i-x"/></svg></button>
+</div>
+
+<button class="diag-fab" id="diagBtn" title="Diagnostics"><svg class="icon"><use href="#i-sliders"/></svg></button>
+<div class="diag" id="diag">
+  <h4><svg class="icon sm"><use href="#i-info"/></svg><span>Connection diagnostics</span></h4>
+  <dl>
+    <dt>Page</dt><dd id="dOrigin">—</dd>
+    <dt>Endpoint</dt><dd id="dEndpoint">—</dd>
+    <dt>Auth</dt><dd id="dAuth">—</dd>
+    <dt>Last error</dt><dd id="dError">none</dd>
+  </dl>
+  <pre class="dlist" id="dList">Tap “Test” to run probes.</pre>
+  <p class="verdict" id="dVerdict">Not tested yet.</p>
+  <div class="field" style="margin:0 0 10px">
+    <label for="dProxy">Custom endpoint (proxy)</label>
+    <input class="input" id="dProxy" placeholder="https://your-worker.workers.dev" spellcheck="false" autocapitalize="off">
+  </div>
+  <div class="row2">
+    <button class="btn candy c-lav" id="diagTest"><span>Test</span></button>
+    <button class="btn candy c-mint" id="diagUpload"><span>Test upload</span></button>
+    <button class="btn" id="diagSave"><span>Use it</span></button>
+    <button class="btn" id="diagCopy"><span>Copy report</span></button>
+    <button class="btn" id="diagClose"><span>Close</span></button>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+
+<script src="https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>');</script>
+<script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>');</script>
+<script>
+/* ==================================================================
+   固定配置 —— 永久写死在代码里，页面不再需要任何填写
+   把下面两行的引号里换成你自己的值，保存后刷新即可；
+   两行都填上后，Connection 面板与本地存储的旧配置都会被忽略/清除。
+   ================================================================== */
+const SUPABASE_URL = 'https://mvhpgbpbyqjclhvxpjqw.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_d_F0kr7BQLqmfLr99gsErQ_1cz4S-Wl';
+const HARDCODED = !!(SUPABASE_URL && SUPABASE_KEY);
+
+/* ================= helpers ================= */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const CFG_KEY = 'prism.cfg.v1';
+const CACHE_KEY = 'prism.cache.v2';
+const BUCKET  = 'gallery';
+const MAX_BATCH = 200;
+
+const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+const icon = (n, cls = '') => `<svg class="icon ${cls}"><use href="#i-${n}"/></svg>`;
+const fmtSize = b => !b ? '' : b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const fmtDate = t => { try { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return ''; } };
+
+/* ================= state ================= */
+const state = {
+  demo: false,
+  client: null,
+  session: null,
+  user: null,
+  collections: [],
+  images: [],
+  view: { type: 'all', id: null },
+  query: '',
+  sort: 'new',
+  loading: true,
+  lbIndex: -1
+};
+
+/* ================= toasts ================= */
+function toast(msg, kind = 'ok') {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = icon(kind === 'err' ? 'info' : 'check') + `<span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .3s, transform .3s'; el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; setTimeout(() => el.remove(), 320); }, 2600);
+}
+let progEl = null;
+function showProgress(done, total) {
+  if (!progEl) {
+    progEl = document.createElement('div');
+    progEl.className = 'progress';
+    progEl.innerHTML = `<b><span>Uploading</span><span class="pct">0%</span></b><div class="track"><i></i></div>`;
+    $('#toasts').appendChild(progEl);
+  }
+  const pct = total ? Math.round(done / total * 100) : 0;
+  progEl.querySelector('.pct').textContent = done + ' / ' + total;
+  progEl.querySelector('i').style.width = pct + '%';
+}
+function hideProgress() { if (progEl) { progEl.remove(); progEl = null; } }
+
+/* ================= config / client ================= */
+function endpoint() {
+  const custom = '';
+  try { return (custom || localStorage.getItem('prism.endpoint') || SUPABASE_URL).replace(/\/+$/, ''); } catch (e) { return SUPABASE_URL; }
+}
+function loadCfg() {
+  if (HARDCODED) return { url: endpoint(), key: SUPABASE_KEY };
+  try { return JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch (e) { return null; }
+}
+function saveCfg(c) { localStorage.setItem(CFG_KEY, JSON.stringify(c)); }
+function dropCfg() { localStorage.removeItem(CFG_KEY); }
+
+function makeClient(cfg) {
+  return window.supabase.createClient(cfg.url, cfg.key, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+}
+
+async function boot() {
+  const cfg = loadCfg();
+  bindUI();
+  if (HARDCODED) {
+    document.body.classList.add('fixed-config');
+    try { localStorage.removeItem(CFG_KEY); } catch (e) {}
+  }
+  if (!cfg) { openScrim('#setup'); renderShell(); paintSkeleton(); return; }
+  try { state.client = makeClient(cfg); } catch (e) { openScrim('#setup'); return; }
+  const { data } = await state.client.auth.getSession();
+  state.session = data.session || null;
+  state.user = state.session ? state.session.user : null;
+  state.client.auth.onAuthStateChange(async (_evt, sess) => {
+    state.session = sess; state.user = sess ? sess.user : null;
+    renderAccount();
+    if (state.user) { closeScrim('#auth'); await loadData(); }
+    else { state.images = []; state.collections = []; state.loading = false; renderAll(); openScrim('#auth'); }
+  });
+  if (state.user) {
+    if (restoreCache()) { state.loading = false; renderAll(); }
+    await loadData();
+  } else { state.loading = false; renderAll(); openScrim('#auth'); }
+}
+
+/* ================= data ================= */
+let inflight = null;
+async function loadData(force) {
+  if (inflight && !force) return inflight;
+  if (!state.images.length) { state.loading = true; renderGrid(); }
+  inflight = (async () => {
+    try {
+      const [cols, imgs] = await Promise.all([
+        state.client.from('collections').select('*').order('created_at', { ascending: true }),
+        state.client.from('images').select('*').order('created_at', { ascending: false }).limit(1000)
+      ]);
+      if (cols.error) console.warn(cols.error);
+      if (imgs.error) console.warn(imgs.error);
+      state.collections = cols.data || [];
+      const rows = imgs.data || [];
+      const signed = await signPaths(rows);
+      state.images = rows.map(r => ({ ...r, url: r.remote_url || signed[r.path] || '' }));
+      saveCache();
+    } catch (e) {
+      console.warn(e); diag.lastError = (e && e.message) || String(e);
+      if (!state.images.length) toast('Could not load data', 'err');
+      if (typeof paintDiag === 'function') paintDiag();
+    }
+    state.loading = false;
+    inflight = null;
+    renderAll();
+    purgeExpired();
+  })();
+  return inflight;
+}
+
+/* ---- local cache: instant paint on revisit ---- */
+function saveCache() {
+  try {
+    if (!state.user) return;
+    const urls = {};
+    const now = Date.now();
+    state.images.forEach(i => { if (i.path && i.url && !i.remote_url) urls[i.path] = i.url; });
+    localStorage.setItem(CACHE_KEY, JSON.stringify({
+      uid: state.user.id, t: now,
+      collections: state.collections,
+      images: state.images.map(({ url, ...rest }) => rest),
+      urls
+    }));
+  } catch (e) {}
+}
+function restoreCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw || !state.user) return false;
+    const c = JSON.parse(raw);
+    if (!c || c.uid !== state.user.id) return false;
+    if (Date.now() - c.t > 14 * 864e5) return false;
+    const urls = c.urls || {};
+    state.collections = c.collections || [];
+    state.images = (c.images || []).map(r => ({ ...r, url: r.remote_url || urls[r.path] || '' }));
+    return state.images.length > 0 || state.collections.length > 0;
+  } catch (e) { return false; }
+}
+
+const URL_KEY = 'prism.urls.v2';
+function readUrlCache() { try { return JSON.parse(localStorage.getItem(URL_KEY) || '{}'); } catch (e) { return {}; } }
+function writeUrlCache(m) { try { localStorage.setItem(URL_KEY, JSON.stringify(m)); } catch (e) {} }
+
+async function signPaths(rows) {
+  const out = {};
+  const cache = readUrlCache();
+  const now = Date.now();
+  const need = [];
+  rows.forEach(r => {
+    if (!r.path || r.remote_url) return;
+    const hit = cache[r.path];
+    if (hit && hit.exp > now + 5 * 60000) out[r.path] = hit.u;
+    else need.push(r.path);
+  });
+  for (let i = 0; i < need.length; i += 100) {
+    const chunk = need.slice(i, i + 100);
+    const { data } = await state.client.storage.from(BUCKET).createSignedUrls(chunk, 60 * 60 * 12);
+    (data || []).forEach(d => {
+      if (d && d.signedUrl) { out[d.path] = d.signedUrl; cache[d.path] = { u: d.signedUrl, exp: now + 12 * 3600e3 }; }
+    });
+  }
+  if (need.length) writeUrlCache(cache);
+  return out;
+}
+
+function collectionsById() {
+  const m = {};
+  state.collections.forEach(c => m[c.id] = c.name);
+  return m;
+}
+
+function visible() {
+  let list = state.images.slice();
+  if (state.view.type === 'trash') {
+    list = list.filter(i => i.deleted_at);
+    list.sort((a, b) => new Date(b.deleted_at) - new Date(a.deleted_at));
+    return list;
+  }
+  list = list.filter(i => !i.deleted_at);
+  if (state.view.type === 'hidden') list = list.filter(i => i.is_hidden);
+  else if (state.view.type === 'collection') list = list.filter(i => i.collection_id === state.view.id && !i.is_hidden);
+  else list = list.filter(i => !i.is_hidden);
+  const q = state.query.trim().toLowerCase();
+  if (q) list = list.filter(i => (i.name || '').toLowerCase().includes(q) || ((collectionsById()[i.collection_id] || '').toLowerCase().includes(q)));
+  if (state.sort === 'old') list.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  else if (state.sort === 'name') list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+  else list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  return list;
+}
+
+/* ================= render ================= */
+function renderShell() {
+  const cfg = loadCfg();
+  const note = $('#storageNote');
+  if (state.demo) {
+    note.innerHTML = `<span class="status off">Demo mode</span><div>Nothing is stored. Connect Supabase to keep the vault, the trash and your sign-in between visits.</div>`;
+    return;
+  }
+  if (!cfg) {
+    note.innerHTML = `<span class="status off">Not connected</span><div>Add your Supabase project URL and anon key to store images in your own private vault.</div>`;
+    return;
+  }
+  const ref = cfg.url.replace(/^https?:\/\//, '').split('.')[0];
+  note.innerHTML = `<span class="status">Connected</span><div>Project <b>${esc(ref)}</b><br>Bucket <b>gallery</b> — private objects, signed URLs, row-level security. Trash purges after 30 days.</div>`;
+}
+
+function renderAll() { renderSide(); renderHead(); renderGrid(); renderAccount(); renderShell(); }
+
+function renderSide() {
+  const live = state.images.filter(i => !i.deleted_at);
+  const all = live.filter(i => !i.is_hidden).length;
+  const hid = live.filter(i => i.is_hidden).length;
+  const trash = state.images.filter(i => i.deleted_at).length;
+  $('#cntAll').textContent = all;
+  $('#cntHidden').textContent = hid;
+  $('#cntTrash').textContent = trash;
+  $('#cntColl').textContent = state.collections.length;
+
+  $$('#libNav .nav').forEach(b => {
+    b.classList.toggle('active', b.dataset.nav === state.view.type);
+  });
+
+  const counts = {};
+  live.forEach(i => { if (i.collection_id && !i.is_hidden) counts[i.collection_id] = (counts[i.collection_id] || 0) + 1; });
+  const wrap = $('#collNav');
+  if (!state.collections.length) {
+    wrap.innerHTML = `<div class="hint" style="padding:6px 4px">No collections yet. Create one to group images.</div>`;
+    return;
+  }
+  wrap.innerHTML = state.collections.map(c => `
+    <div class="coll-row">
+      <button class="nav ${state.view.type === 'collection' && state.view.id === c.id ? 'active' : ''}" data-coll="${c.id}" ${state.view.type === 'collection' && state.view.id === c.id ? 'title="Double-click to rename"' : ''}>
+        ${icon('folder')}<span class="lbl">${esc(c.name)}</span><span class="cnt">${counts[c.id] || 0}</span>
+      </button>
+      <button class="coll-act" data-editcoll="${c.id}" title="Rename collection">${icon('edit', 'sm')}</button>
+      <button class="coll-act del" data-delcoll="${c.id}" title="Delete collection">${icon('x', 'sm')}</button>
+    </div>`).join('');
+}
+
+function renderHead() {
+  let title = 'All images', sub = 'Drop files anywhere, paste a link, or pick from your device.';
+  if (state.view.type === 'hidden') { title = 'Hidden'; sub = 'Hidden images stay in your vault but are out of the main grid.'; }
+  if (state.view.type === 'trash') { title = 'Recently deleted'; sub = 'Kept for 30 days, then removed from storage automatically. Restore anything you still need.'; }
+  if (state.view.type === 'collection') {
+    const c = state.collections.find(x => x.id === state.view.id);
+    title = c ? c.name : 'Collection';
+    sub = 'Images filed in this collection.';
+  }
+  $('#viewTitle').textContent = title;
+  $('#viewSub').textContent = sub;
+  $('#viewCount').textContent = visible().length;
+  $('#renameCollBtn').style.display = state.view.type === 'collection' ? '' : 'none';
+  $('#delCollBtn').style.display = state.view.type === 'collection' ? '' : 'none';
+  $('#emptyTrashBtn').style.display = state.view.type === 'trash' && visible().length ? '' : 'none';
+  const inTrash = state.view.type === 'trash';
+  $('#urlBtn').style.display = inTrash ? 'none' : '';
+  $('#uploadBtn').style.display = inTrash ? 'none' : '';
+  $('#dropHint').textContent = state.view.type === 'trash' ? 'Restore or delete forever' : 'Up to 200 images per drop';
+  $$('.nav').forEach(n => n.classList.remove('x'));
+}
+
+function daysLeft(iso) {
+  const ms = new Date(iso).getTime() + 30 * 864e5 - Date.now();
+  return Math.max(0, Math.ceil(ms / 864e5));
+}
+
+function renderGrid() {
+  const grid = $('#grid'), empty = $('#empty');
+  if (state.loading) {
+    grid.innerHTML = Array.from({ length: 8 }, () => '<div class="skeleton"></div>').join('');
+    empty.classList.remove('show');
+    $('#viewCount').textContent = '…';
+    return;
+  }
+  const list = visible();
+  const cnames = collectionsById();
+  if (!list.length) {
+    grid.innerHTML = '';
+    empty.classList.add('show');
+    if (state.query) { $('#emptyTitle').textContent = 'Nothing matched'; $('#emptyText').textContent = 'Try another keyword or clear the search.'; }
+    else if (state.view.type === 'hidden') { $('#emptyTitle').textContent = 'No hidden images'; $('#emptyText').textContent = 'Use the eye icon on any image to hide it from the main grid.'; }
+    else if (state.view.type === 'trash') { $('#emptyTitle').textContent = 'Nothing deleted'; $('#emptyText').textContent = 'Deleted images land here for 30 days. You can restore them or remove them permanently.'; }
+    else { $('#emptyTitle').textContent = 'Your vault is empty'; $('#emptyText').textContent = 'Drag images here, use Upload, or add a direct link. Everything is visible only to you.'; }
+    $('#viewCount').textContent = '0';
+    return;
+  }
+  empty.classList.remove('show');
+  const inTrash = state.view.type === 'trash';
+  grid.innerHTML = list.map((img, i) => `
+    <figure class="tile ${inTrash ? 'trash' : (img.is_hidden ? 'is-hidden' : '')}" data-id="${img.id}" style="animation-delay:${Math.min(i * 22, 320)}ms">
+      <button class="tile-open" data-act="open" title="Open">
+        <img src="${esc(img.url)}" alt="${esc(img.name || 'image')}" loading="lazy" decoding="async" onload="this.classList.add('loaded')">
+      </button>
+      <div class="tile-top">
+        ${inTrash ? `<span class="chip danger">${icon('restore', 'sm')}<span>${daysLeft(img.deleted_at)}d left</span></span>` : ''}
+        ${img.is_hidden && !inTrash ? `<span class="chip">${icon('eye-off', 'sm')}<span>Hidden</span></span>` : ''}
+        ${img.collection_id && cnames[img.collection_id] && !inTrash ? `<span class="chip col"><span>${esc(cnames[img.collection_id])}</span></span>` : ''}
+      </div>
+      <div class="tile-bar">
+        <span class="tile-name">${esc(img.name || 'Untitled')}</span>
+        ${inTrash
+          ? `<button class="mini" data-act="restore" title="Restore">${icon('restore', 'sm')}</button>
+             <button class="mini warn" data-act="purge" title="Delete forever">${icon('trash', 'sm')}</button>`
+          : `<button class="mini" data-act="hide" title="${img.is_hidden ? 'Unhide' : 'Hide'}">${icon(img.is_hidden ? 'eye' : 'eye-off', 'sm')}</button>
+             <button class="mini warn" data-act="del" title="Move to Recently deleted">${icon('trash', 'sm')}</button>`}
+        <button class="mini" data-act="open" title="Open">${icon('expand', 'sm')}</button>
+      </div>
+    </figure>`).join('');
+  $('#viewCount').textContent = list.length;
+}
+
+function renderAccount() {
+  const av = $('#avatarBtn'), dot = $('#accDot');
+  const signed = !!state.user;
+  av.classList.toggle('guest', !signed);
+  if (state.demo) {
+    av.innerHTML = icon('db') + `<i class="dot off" id="accDot"></i>`;
+    av.classList.add('guest');
+    $('#accName').textContent = 'Demo vault';
+    $('#accSub').textContent = 'Local only · not stored';
+    $('#accActions').innerHTML = `
+      <button class="btn sm candy c-lav block" data-acc="connect">${icon('db', 'sm')}<span>Connect Supabase</span></button>
+      <button class="btn sm block" data-acc="exit">${icon('logout', 'sm')}<span>Leave demo</span></button>`;
+    return;
+  }
+  if (signed) {
+    const email = state.user.email || 'account';
+    av.innerHTML = `<span>${esc(email.slice(0, 2).toUpperCase())}</span><i class="dot" id="accDot"></i>`;
+    $('#accName').textContent = email;
+    $('#accSub').textContent = 'Signed in · private vault';
+    $('#accActions').innerHTML = `
+      ${HARDCODED ? '' : `<button class="btn sm block" data-acc="settings">${icon('sliders', 'sm')}<span>Connection settings</span></button>`}
+      <button class="btn sm candy c-pink block" data-acc="signout">${icon('logout', 'sm')}<span>Sign out</span></button>`;
+  } else {
+    av.innerHTML = icon('user') + `<i class="dot off" id="accDot"></i>`;
+    av.classList.add('guest');
+    $('#accName').textContent = 'Not signed in';
+    $('#accSub').textContent = 'Vault locked';
+    $('#accActions').innerHTML = `
+      <button class="btn sm candy c-pink block" data-acc="signin">${icon('login', 'sm')}<span>Sign in</span></button>
+      ${HARDCODED ? '' : `<button class="btn sm block" data-acc="settings">${icon('sliders', 'sm')}<span>Connection settings</span></button>`}`;
+  }
+}
+
+function paintSkeleton() {
+  $('#grid').innerHTML = Array.from({ length: 6 }, () => '<div class="skeleton"></div>').join('');
+}
+
+/* ================= scrims ================= */
+function openScrim(sel) { $(sel).classList.add('on'); document.body.classList.add('locked'); }
+function closeScrim(sel) { $(sel).classList.remove('on'); if (!$$('.scrim.on').length) document.body.classList.remove('locked'); }
+
+/* ================= upload ================= */
+async function handleFiles(fileList) {
+  const all = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+  if (!all.length) { toast('No images found in that drop', 'err'); return; }
+  let files = all;
+  if (files.length > MAX_BATCH) { files = files.slice(0, MAX_BATCH); toast(`Only the first ${MAX_BATCH} images were added`); }
+
+  if (state.demo) {
+    files.forEach(f => {
+      state.images.unshift({
+        id: uid(), name: f.name, size: f.size, url: URL.createObjectURL(f),
+        collection_id: state.view.type === 'collection' ? state.view.id : null,
+        is_hidden: false, created_at: new Date().toISOString()
+      });
+    });
+    renderAll(); toast(`${files.length} image${files.length > 1 ? 's' : ''} added to demo`);
+    return;
+  }
+  if (!state.user) { openScrim('#auth'); toast('Sign in first — uploads are tied to your account', 'err'); return; }
+
+  const target = state.view.type === 'collection' ? state.view.id : null;
+  let done = 0, failed = 0;
+  showProgress(0, files.length);
+  const queue = files.slice();
+
+  let firstErr = '';
+  const worker = async () => {
+    while (queue.length) {
+      const f = queue.shift();
+      try { await uploadOne(f, target); } catch (e) {
+        failed++;
+        if (!firstErr) firstErr = describeErr(e);
+        console.warn('upload failed', f.name, e);
+      }
+      done++;
+      showProgress(done, files.length);
+    }
+  };
+  await Promise.all(Array.from({ length: 3 }, worker));
+  hideProgress();
+  await loadData();
+  if (failed) { diag.lastError = firstErr || 'upload failed'; if (typeof paintDiag === 'function') paintDiag(); toast(`${files.length - failed} added · ${failed} failed — ${firstErr || 'unknown error'}`, 'err'); }
+  else toast(`${files.length} image${files.length > 1 ? 's' : ''} added`);
+}
+
+function describeErr(e) {
+  if (!e) return 'unknown error';
+  const parts = [e.message || e.error_description || e.error || String(e)];
+  if (e.code) parts.push('(' + e.code + ')');
+  if (e.statusCode) parts.push('[' + e.statusCode + ']');
+  return parts.join(' ');
+}
+
+function imageDims(file) {
+  return new Promise(res => {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => { res({ w: im.naturalWidth, h: im.naturalHeight }); URL.revokeObjectURL(url); };
+    im.onerror = () => { res({}); URL.revokeObjectURL(url); };
+    im.src = url;
+  });
+}
+
+async function uploadOne(file, collectionId) {
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+  const path = `${state.user.id}/${uid()}.${ext}`;
+  const up = await state.client.storage.from(BUCKET).upload(path, file, {
+    contentType: file.type || 'image/jpeg', cacheControl: '3600', upsert: false
+  });
+  if (up.error) throw up.error;
+  const dim = await imageDims(file);
+  const ins = await state.client.from('images').insert({
+    user_id: state.user.id, path, name: file.name, size: file.size,
+    width: dim.w || null, height: dim.h || null, collection_id: collectionId
+  }).select().single();
+  if (ins.error) throw ins.error;
+}
+
+/* ================= image actions ================= */
+async function toggleHide(id) {
+  const img = state.images.find(i => i.id === id);
+  if (!img) return;
+  const next = !img.is_hidden;
+  img.is_hidden = next;
+  if (!state.demo) {
+    const { error } = await state.client.from('images').update({ is_hidden: next }).eq('id', id);
+    if (error) { img.is_hidden = !next; toast('Could not update', 'err'); }
+  }
+  renderAll();
+  syncLightbox();
+  toast(next ? 'Image hidden' : 'Image visible again');
+}
+
+async function removeImage(id) {
+  const img = state.images.find(i => i.id === id);
+  if (!img) return;
+  const now = new Date().toISOString();
+  if (!state.demo) {
+    const { error } = await state.client.from('images').update({ deleted_at: now }).eq('id', id);
+    if (error) { schemaHint(error); return; }
+  }
+  img.deleted_at = now;
+  renderAll();
+  if (state.lbIndex >= 0) syncLightbox();
+  toast('Moved to Recently deleted');
+}
+
+function schemaHint(error) {
+  const msg = String((error && (error.message || error.error_description)) || '');
+  if ((error && (error.code === '42703' || error.code === 'PGRST204')) || /deleted_at/.test(msg)) {
+    toast('Add the deleted_at column — Connection → SQL', 'err');
+  } else {
+    toast(msg || 'Something went wrong', 'err');
+  }
+}
+
+async function restoreImage(id) {
+  const img = state.images.find(i => i.id === id);
+  if (!img) return;
+  if (!state.demo) {
+    const { error } = await state.client.from('images').update({ deleted_at: null }).eq('id', id);
+    if (error) { schemaHint(error); return; }
+  }
+  delete img.deleted_at;
+  renderAll();
+  if (state.lbIndex >= 0) syncLightbox();
+  toast('Image restored');
+}
+
+async function purgeImage(id) {
+  const img = state.images.find(i => i.id === id);
+  if (!img) return;
+  if (!confirm('Delete forever? This cannot be undone.')) return;
+  if (!state.demo) {
+    if (img.path) await state.client.storage.from(BUCKET).remove([img.path]);
+    const { error } = await state.client.from('images').delete().eq('id', id);
+    if (error) { toast('Could not delete', 'err'); return; }
+  }
+  state.images = state.images.filter(i => i.id !== id);
+  renderAll();
+  if (state.lbIndex >= 0) syncLightbox();
+  toast('Deleted permanently');
+}
+
+async function emptyTrash() {
+  const list = state.images.filter(i => i.deleted_at);
+  if (!list.length) return;
+  if (!confirm(`Delete ${list.length} image${list.length > 1 ? 's' : ''} forever? This cannot be undone.`)) return;
+  if (!state.demo) {
+    const paths = list.filter(i => i.path).map(i => i.path);
+    if (paths.length) await state.client.storage.from(BUCKET).remove(paths);
+    const { error } = await state.client.from('images').delete().in('id', list.map(i => i.id));
+    if (error) { toast('Could not empty trash', 'err'); return; }
+  }
+  const ids = new Set(list.map(i => i.id));
+  state.images = state.images.filter(i => !ids.has(i.id));
+  renderAll();
+  if (state.lbIndex >= 0) syncLightbox();
+  toast('Trash emptied');
+}
+
+/* purge images deleted more than 30 days ago (at most once per 6h per tab) */
+let lastPurge = 0;
+async function purgeExpired() {
+  if (Date.now() - lastPurge < 6 * 3600e3) return;
+  lastPurge = Date.now();
+  const cutoff = Date.now() - 30 * 864e5;
+  const expired = state.images.filter(i => i.deleted_at && new Date(i.deleted_at).getTime() < cutoff);
+  if (!expired.length) return;
+  if (!state.demo) {
+    const paths = expired.filter(i => i.path).map(i => i.path);
+    if (paths.length) await state.client.storage.from(BUCKET).remove(paths);
+    await state.client.from('images').delete().in('id', expired.map(i => i.id));
+  }
+  const ids = new Set(expired.map(i => i.id));
+  state.images = state.images.filter(i => !ids.has(i.id));
+  renderAll();
+  toast(`${expired.length} image${expired.length > 1 ? 's' : ''} removed after 30 days`);
+}
+
+async function assignCollection(id, collectionId) {
+  const img = state.images.find(i => i.id === id);
+  if (!img) return;
+  const prev = img.collection_id || null;
+  img.collection_id = collectionId || null;
+  if (!state.demo) {
+    const { error } = await state.client.from('images').update({ collection_id: collectionId || null }).eq('id', id);
+    if (error) { img.collection_id = prev; toast('Could not move image', 'err'); return; }
+  }
+  renderAll();
+  toast(collectionId ? 'Moved to collection' : 'Removed from collection');
+}
+
+/* ================= lightbox ================= */
+function openLightbox(index) {
+  state.lbIndex = index;
+  $('#lb').classList.add('on');
+  document.body.classList.add('locked');
+  paintLightbox();
+}
+function closeLightbox() {
+  $('#lb').classList.remove('on');
+  state.lbIndex = -1;
+  if (!$$('.scrim.on').length) document.body.classList.remove('locked');
+}
+function stepLightbox(d) {
+  const list = visible();
+  if (!list.length) return;
+  state.lbIndex = (state.lbIndex + d + list.length) % list.length;
+  paintLightbox();
+}
+function paintLightbox() {
+  const list = visible();
+  const img = list[state.lbIndex];
+  if (!img) { closeLightbox(); return; }
+  $('#lbImg').src = img.url;
+  $('#lbImg').alt = img.name || 'image';
+  $('#lbName').textContent = img.name || 'Untitled';
+  const cname = img.collection_id ? (collectionsById()[img.collection_id] || '') : '';
+  const inTrash = !!img.deleted_at;
+  $('#lbSub').textContent = [
+    fmtDate(img.created_at), fmtSize(img.size),
+    img.width && img.height ? `${img.width}×${img.height}` : '',
+    cname, img.is_hidden && !inTrash ? 'Hidden' : '',
+    inTrash ? `Deleted · ${daysLeft(img.deleted_at)}d left` : ''
+  ].filter(Boolean).join(' · ');
+  $('#lbOpen').href = img.url;
+  $('#lbHide').innerHTML = `${icon(img.is_hidden ? 'eye' : 'eye-off', 'sm')}<span>${img.is_hidden ? 'Unhide' : 'Hide'}</span>`;
+  const sel = $('#lbColl');
+  sel.innerHTML = `<option value="">No collection</option>` + state.collections.map(c => `<option value="${c.id}" ${c.id === img.collection_id ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  sel.style.display = (!inTrash && state.collections.length) ? '' : 'none';
+  $('#lbHide').style.display = inTrash ? 'none' : '';
+  $('#lbDel').style.display = inTrash ? 'none' : '';
+  $('#lbRestore').style.display = inTrash ? '' : 'none';
+  $('#lbPurge').style.display = inTrash ? '' : 'none';
+}
+function syncLightbox() {
+  if (state.lbIndex < 0) return;
+  const list = visible();
+  if (!list.length) { closeLightbox(); return; }
+  if (state.lbIndex >= list.length) state.lbIndex = list.length - 1;
+  paintLightbox();
+}
+
+/* ================= collection create ================= */
+async function createCollection(name) {
+  name = (name || '').trim();
+  if (!name) return false;
+  if (state.demo) {
+    state.collections.push({ id: uid(), name, created_at: new Date().toISOString() });
+  } else {
+    const { data, error } = await state.client.from('collections').insert({ user_id: state.user.id, name }).select().single();
+    if (error) { toast('Could not create collection', 'err'); return false; }
+    state.collections.push(data);
+  }
+  renderAll();
+  toast(`Collection “${name}” created`);
+  return true;
+}
+async function deleteCollection(id) {
+  const c = state.collections.find(x => x.id === id);
+  if (!c) return;
+  const count = state.images.filter(i => i.collection_id === id).length;
+  const msg = count
+    ? `Delete collection “${c.name}”?\n\n${count} image${count > 1 ? 's' : ''} inside stay${count > 1 ? '' : 's'} in your vault and move to All images.`
+    : `Delete collection “${c.name}”?\n\nIt is empty.`;
+  if (!confirm(msg)) return;
+  if (!state.demo) {
+    const { error } = await state.client.from('collections').delete().eq('id', id);
+    if (error) { toast('Could not delete collection', 'err'); return; }
+  }
+  state.collections = state.collections.filter(x => x.id !== id);
+  state.images.forEach(i => { if (i.collection_id === id) i.collection_id = null; });
+  if (state.view.type === 'collection' && state.view.id === id) state.view = { type: 'all' };
+  renderAll();
+  toast(count ? `Collection deleted · ${count} image${count > 1 ? 's' : ''} kept` : 'Collection deleted');
+}
+
+/* ================= add by link ================= */
+async function addByLink(text) {
+  const urls = text.split(/\s+/).map(s => s.trim()).filter(s => /^https?:\/\//i.test(s)).slice(0, MAX_BATCH);
+  if (!urls.length) return false;
+  if (state.demo) {
+    urls.forEach((u, i) => state.images.unshift({
+      id: uid(), name: decodeURIComponent(u.split('/').pop() || 'linked image'), url: u,
+      collection_id: state.view.type === 'collection' ? state.view.id : null,
+      is_hidden: false, created_at: new Date(Date.now() + i).toISOString()
+    }));
+    renderAll(); toast(`${urls.length} linked image${urls.length > 1 ? 's' : ''} added`);
+    return true;
+  }
+  const target = state.view.type === 'collection' ? state.view.id : null;
+  const rows = urls.map(u => ({
+    user_id: state.user.id, remote_url: u,
+    name: decodeURIComponent((u.split('?')[0].split('/').pop() || 'linked image')).slice(0, 120),
+    collection_id: target
+  }));
+  const { data, error } = await state.client.from('images').insert(rows).select();
+  if (error) { toast('Could not add links', 'err'); return false; }
+  state.images = (data || []).map(r => ({ ...r, url: r.remote_url })).concat(state.images);
+  renderAll(); toast(`${rows.length} linked image${rows.length > 1 ? 's' : ''} added`);
+  return true;
+}
+
+/* ================= demo data ================= */
+function demoArt(seed) {
+  const hues = [[268, 74], [332, 80], [168, 64], [26, 90], [205, 82], [246, 62]];
+  const [h, s] = hues[seed % hues.length];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="hsl(${h},${s}%,88%)"/>
+        <stop offset="1" stop-color="hsl(${(h + 34) % 360},${s}%,63%)"/>
+      </linearGradient>
+      <filter id="b"><feGaussianBlur stdDeviation="46"/></filter>
+    </defs>
+    <rect width="900" height="900" fill="url(#g)"/>
+    <circle cx="${(200 + seed * 53) % 620 + 100}" cy="${(240 + seed * 37) % 400 + 150}" r="230" fill="hsl(${(h + 62) % 360},92%,82%)" opacity=".6" filter="url(#b)"/>
+    <circle cx="640" cy="640" r="270" fill="hsl(${(h + 320) % 360},86%,78%)" opacity=".55" filter="url(#b)"/>
+    <circle cx="330" cy="700" r="150" fill="hsl(${(h + 190) % 360},80%,80%)" opacity=".5" filter="url(#b)"/>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function startDemo() {
+  state.demo = true;
+  state.user = null;
+  const names = ['Soft light 01', 'Chrome bloom 02', 'Paper field 03', 'Pastel drift 04', 'Night glass 05', 'Sugar study 06',
+                 'Quiet form 07', 'Blue hour 08', 'Velvet noise 09', 'Studio wall 10', 'Peach haze 11', 'Salt print 12'];
+  const c1 = { id: 'demo-c1', name: 'Studio studies', created_at: new Date(Date.now() - 6e6).toISOString() };
+  const c2 = { id: 'demo-c2', name: 'Textures', created_at: new Date(Date.now() - 5e6).toISOString() };
+  state.collections = [c1, c2];
+  state.images = names.map((n, i) => ({
+    id: 'demo-' + i, name: n, url: demoArt(i), size: 240000 + i * 61000,
+    width: 900, height: 900, is_hidden: i === 7,
+    collection_id: i < 5 ? c1.id : (i < 9 ? c2.id : null),
+    created_at: new Date(Date.now() - i * 7.2e6).toISOString(),
+    deleted_at: i === 10 ? new Date(Date.now() - 2 * 864e5).toISOString() : null
+  }));
+  state.loading = false;
+  closeScrim('#setup'); closeScrim('#auth');
+  $('#demoBanner').classList.add('on');
+  renderAll();
+  toast('Demo vault ready');
+}
+
+/* ================= prompt modal ================= */
+let promptMode = 'collection';
+let promptTarget = null;
+function openPrompt(mode, id) {
+  promptMode = mode;
+  promptTarget = id || null;
+  const isLink = mode === 'link', isRename = mode === 'rename';
+  const c = isRename ? state.collections.find(x => x.id === id) : null;
+  $('#promptTitle').textContent = isLink ? 'Add images by link' : (isRename ? 'Rename collection' : 'New collection');
+  $('#promptSub').textContent = isLink ? 'Paste one direct image URL per line. Up to 200 links.'
+    : (isRename ? 'The new name applies everywhere, including the viewer.' : 'Group images into a collection.');
+  $('#promptLabel').textContent = isLink ? 'Image URLs' : 'Name';
+  $('#promptInput').value = isRename && c ? c.name : '';
+  $('#promptInput').placeholder = isLink ? 'https://example.com/photo.jpg' : 'Editorial, Portraits, Textures…';
+  $('#promptGo').innerHTML = `<span>${isLink ? 'Add' : (isRename ? 'Save' : 'Create')}</span>`;
+  $('#promptErr').classList.remove('on');
+  openScrim('#prompt');
+  setTimeout(() => {
+    const inp = $('#promptInput');
+    inp.focus();
+    if (isRename) inp.select();
+  }, 120);
+}
+
+async function renameCollection(id, name) {
+  name = (name || '').trim();
+  if (!name) return false;
+  const c = state.collections.find(x => x.id === id);
+  if (!c) return false;
+  if (name === c.name) return true;
+  if (!state.demo) {
+    const { error } = await state.client.from('collections').update({ name }).eq('id', id);
+    if (error) { toast('Could not rename collection', 'err'); return false; }
+  }
+  c.name = name;
+  renderAll();
+  if ($('#lb').classList.contains('on')) paintLightbox();
+  toast(`Renamed to “${name}”`);
+  return true;
+}
+
+/* ================= auth ================= */
+let authMode = 'signin';
+function setAuthMode(m) {
+  authMode = m;
+  $('#authTitle').textContent = m === 'signin' ? 'Sign in' : 'Create account';
+  $('#authGo').innerHTML = `${icon('login', 'sm')}<span>${m === 'signin' ? 'Sign in' : 'Create account'}</span>`;
+  $('#authFlip').innerHTML = `<span>${m === 'signin' ? 'Create account' : 'Have an account?'}</span>`;
+  $('#authPass').setAttribute('autocomplete', m === 'signin' ? 'current-password' : 'new-password');
+  $('#authErr').classList.remove('on'); $('#authOk').classList.remove('on');
+}
+function authError(msg) { const e = $('#authErr'); e.textContent = msg; e.classList.add('on'); }
+
+async function doAuth() {
+  if (!state.client) { toast('Connect Supabase first', 'err'); openScrim('#setup'); return; }
+  const email = $('#authEmail').value.trim();
+  const pass = $('#authPass').value;
+  $('#authErr').classList.remove('on'); $('#authOk').classList.remove('on');
+  if (!email || !pass) { authError('Email and password are required.'); return; }
+  const btn = $('#authGo'); btn.disabled = true; btn.style.opacity = '.7';
+  try {
+    if (authMode === 'signin') {
+      const { error } = await state.client.auth.signInWithPassword({ email, password: pass });
+      if (error) throw error;
+    } else {
+      const { data, error } = await state.client.auth.signUp({ email, password: pass });
+      if (error) throw error;
+      if (!data.session) {
+        const ok = $('#authOk'); ok.textContent = 'Account created — check your email to confirm, then sign in.'; ok.classList.add('on');
+        setAuthMode('signin');
+      }
+    }
+  } catch (e) {
+    const m = String(e.message || e);
+    authError(m.replace(/^.*?:\s*/, '') || 'Sign in failed.');
+  } finally {
+    btn.disabled = false; btn.style.opacity = '';
+  }
+}
+
+/* ================= UI bindings ================= */
+function bindUI() {
+  /* account menu */
+  $('#avatarBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    const m = $('#accMenu');
+    const open = m.classList.toggle('open');
+    $('#avatarBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.acc')) { $('#accMenu').classList.remove('open'); $('#avatarBtn').setAttribute('aria-expanded', 'false'); }
+  });
+  $('#accActions').addEventListener('click', async e => {
+    const b = e.target.closest('[data-acc]'); if (!b) return;
+    const a = b.dataset.acc;
+    $('#accMenu').classList.remove('open');
+    if (a === 'signin') openScrim('#auth');
+    if (a === 'signout') { await state.client.auth.signOut(); toast('Signed out'); }
+    if (a === 'settings') { $('#sbUrl').value = (loadCfg() || {}).url || ''; $('#sbKey').value = (loadCfg() || {}).key || ''; renderShell(); openScrim('#setup'); }
+    if (a === 'connect') { $('#sbUrl').value = ''; $('#sbKey').value = ''; openScrim('#setup'); }
+    if (a === 'exit') { location.reload(); }
+  });
+
+  /* nav */
+  $('#libNav').addEventListener('click', e => {
+    const b = e.target.closest('[data-nav]'); if (!b) return;
+    state.view = { type: b.dataset.nav, id: null };
+    state.lbIndex = -1; renderAll();
+  });
+  $('#collNav').addEventListener('click', e => {
+    const edit = e.target.closest('[data-editcoll]');
+    if (edit) { openPrompt('rename', edit.dataset.editcoll); return; }
+    const del = e.target.closest('[data-delcoll]');
+    if (del) { deleteCollection(del.dataset.delcoll); return; }
+    const b = e.target.closest('[data-coll]'); if (!b) return;
+    state.view = { type: 'collection', id: b.dataset.coll };
+    state.lbIndex = -1; renderAll();
+  });
+  $('#collNav').addEventListener('dblclick', e => {
+    const b = e.target.closest('[data-coll]');
+    if (b) openPrompt('rename', b.dataset.coll);
+  });
+  $('#renameCollBtn').addEventListener('click', () => {
+    if (state.view.type === 'collection') openPrompt('rename', state.view.id);
+  });
+  $('#delCollBtn').addEventListener('click', () => {
+    if (state.view.type === 'collection') deleteCollection(state.view.id);
+  });
+
+  /* search + sort */
+  let qTimer;
+  $('#q').addEventListener('input', e => {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(() => { state.query = e.target.value; renderSide(); renderHead(); renderGrid(); }, 160);
+  });
+  $('#sortSel').addEventListener('change', e => { state.sort = e.target.value; renderGrid(); renderHead(); });
+
+  /* upload */
+  $('#uploadBtn').addEventListener('click', () => { if (!state.demo && !state.user) { openScrim('#auth'); return; } $('#fileInput').click(); });
+  $('#emptyUpload').addEventListener('click', () => { if (!state.demo && !state.user) { openScrim('#auth'); return; } $('#fileInput').click(); });
+  $('#fileInput').addEventListener('change', e => { const f = e.target.files; handleFiles(f); e.target.value = ''; });
+
+  /* drag & drop */
+  let dragDepth = 0;
+  window.addEventListener('dragenter', e => {
+    if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+    e.preventDefault(); dragDepth++; $('#drop').classList.add('on');
+  });
+  window.addEventListener('dragover', e => { if (e.dataTransfer) e.preventDefault(); });
+  window.addEventListener('dragleave', e => { dragDepth--; if (dragDepth <= 0) { dragDepth = 0; $('#drop').classList.remove('on'); } });
+  window.addEventListener('drop', e => {
+    if (!e.dataTransfer) return;
+    e.preventDefault(); dragDepth = 0; $('#drop').classList.remove('on');
+    if (e.dataTransfer.files && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+  });
+
+  /* grid actions */
+  $('#grid').addEventListener('click', e => {
+    const tile = e.target.closest('.tile'); if (!tile) return;
+    const id = tile.dataset.id;
+    const act = e.target.closest('[data-act]');
+    const list = visible();
+    const idx = list.findIndex(i => i.id === id);
+    if (!act || act.dataset.act === 'open') { if (idx >= 0) openLightbox(idx); return; }
+    if (act.dataset.act === 'hide') { e.stopPropagation(); toggleHide(id); }
+    if (act.dataset.act === 'del') { e.stopPropagation(); removeImage(id); }
+    if (act.dataset.act === 'restore') { e.stopPropagation(); restoreImage(id); }
+    if (act.dataset.act === 'purge') { e.stopPropagation(); purgeImage(id); }
+  });
+  $('#emptyTrashBtn').addEventListener('click', emptyTrash);
+
+  /* lightbox */
+  $('#lb').addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) { closeLightbox(); return; }
+  });
+  $('#lbPrev').addEventListener('click', () => stepLightbox(-1));
+  $('#lbNext').addEventListener('click', () => stepLightbox(1));
+  $('#lbHide').addEventListener('click', () => { const l = visible(); const img = l[state.lbIndex]; if (img) toggleHide(img.id); });
+  $('#lbDel').addEventListener('click', () => { const l = visible(); const img = l[state.lbIndex]; if (img) removeImage(img.id); });
+  $('#lbRestore').addEventListener('click', () => { const l = visible(); const img = l[state.lbIndex]; if (img) restoreImage(img.id); });
+  $('#lbPurge').addEventListener('click', () => { const l = visible(); const img = l[state.lbIndex]; if (img) purgeImage(img.id); });
+  $('#lbColl').addEventListener('change', e => { const l = visible(); const img = l[state.lbIndex]; if (img) assignCollection(img.id, e.target.value); });
+
+  document.addEventListener('keydown', e => {
+    const lbOpen = $('#lb').classList.contains('on');
+    if (e.key === 'Escape') {
+      if (lbOpen) { closeLightbox(); return; }
+      $$('.scrim.on').forEach(s => { if (s.id !== 'auth' && s.id !== 'setup') closeScrim('#' + s.id); });
+      return;
+    }
+    if (!lbOpen) return;
+    if (e.key === 'ArrowLeft') stepLightbox(-1);
+    if (e.key === 'ArrowRight') stepLightbox(1);
+  });
+
+  /* url / collection / new buttons */
+  $('#urlBtn').addEventListener('click', () => { if (!state.demo && !state.user) { openScrim('#auth'); return; } openPrompt('link'); });
+  $('#newCollBtn').addEventListener('click', () => { if (!state.demo && !state.user) { openScrim('#auth'); return; } openPrompt('collection'); });
+  $('#settingsBtn').addEventListener('click', () => {
+    const c = loadCfg() || {};
+    $('#sbUrl').value = c.url || ''; $('#sbKey').value = c.key || '';
+    $('#setupErr').classList.remove('on');
+    $('#setupDemo').textContent = state.demo ? 'Stay in demo' : 'Preview demo';
+    openScrim('#setup');
+  });
+
+  /* prompt modal */
+  $$('#prompt [data-close]').forEach(b => b.addEventListener('click', () => closeScrim('#prompt')));
+  $('#promptGo').addEventListener('click', async () => {
+    const val = $('#promptInput').value;
+    let ok;
+    if (promptMode === 'link') ok = await addByLink(val);
+    else if (promptMode === 'rename') ok = await renameCollection(promptTarget, val);
+    else ok = await createCollection(val);
+    if (ok) closeScrim('#prompt');
+    else {
+      const err = $('#promptErr');
+      err.textContent = promptMode === 'link' ? 'Paste at least one valid http(s) image URL.'
+        : (promptMode === 'rename' ? 'The name cannot be empty.' : 'Give the collection a name.');
+      err.classList.add('on');
+    }
+  });
+  $('#promptInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && promptMode !== 'link') { e.preventDefault(); $('#promptGo').click(); }
+  });
+
+  /* setup */
+  const setupBtnIdle = `<svg class="icon sm"><use href="#i-check"/></svg><span>Connect</span>`;
+  $('#setupSave').addEventListener('click', async () => {
+    const url = $('#sbUrl').value.trim().replace(/\/+$/, '');
+    const key = $('#sbKey').value.trim();
+    const err = $('#setupErr');
+    err.classList.remove('on');
+    if (!/^https?:\/\/.+\..+/.test(url)) { err.textContent = 'Project URL looks wrong. It should start with https:// and end with .supabase.co'; err.classList.add('on'); return; }
+    if (key.length < 30) { err.textContent = 'That anon key looks too short. Copy the full publishable / anon key.'; err.classList.add('on'); return; }
+
+    const btn = $('#setupSave');
+    btn.disabled = true; btn.style.opacity = '.72';
+    btn.innerHTML = `<span>Checking…</span>`;
+    let reachable = true;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 9000);
+      const res = await fetch(url + '/auth/v1/health', { headers: { apikey: key }, signal: ctrl.signal });
+      clearTimeout(timer);
+      reachable = res.ok || res.status === 401 || res.status === 400;
+    } catch (e) { reachable = false; }
+    btn.disabled = false; btn.style.opacity = '';
+    btn.innerHTML = setupBtnIdle;
+
+    if (!reachable) {
+      err.textContent = 'Could not reach that project. Check the URL, and make sure the anon key belongs to the same project.';
+      err.classList.add('on');
+      return;
+    }
+    saveCfg({ url, key });
+    location.reload();
+  });
+  $('#setupDemo').addEventListener('click', () => {
+    if (state.demo) { closeScrim('#setup'); return; }
+    startDemo();
+  });
+
+  /* auth */
+  $('#authGo').addEventListener('click', doAuth);
+  $('#authPass').addEventListener('keydown', e => { if (e.key === 'Enter') doAuth(); });
+  $('#authFlip').addEventListener('click', () => setAuthMode(authMode === 'signin' ? 'signup' : 'signin'));
+  $('#authSettings').addEventListener('click', () => { openScrim('#setup'); });
+  $('#authReset').addEventListener('click', async () => {
+    const email = $('#authEmail').value.trim();
+    if (!email) { authError('Enter your email first, then tap "Forgot password".'); return; }
+    const { error } = await state.client.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] });
+    const ok = $('#authOk');
+    ok.textContent = error ? error.message : 'Reset link sent — check your inbox.';
+    ok.classList.toggle('on', !error);
+    if (error) authError(error.message);
+  });
+}
+
+/* ================= go ================= */
+$('#copySql').addEventListener('click', async () => {
+  const txt = $('#sqlBox').textContent;
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { ok = false; }
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    ta.remove();
+  }
+  const btn = $('#copySql');
+  if (ok) {
+    btn.innerHTML = `<svg class="icon sm"><use href="#i-check"/></svg><span>Copied</span>`;
+    btn.classList.remove('c-lav'); btn.classList.add('c-mint');
+    setTimeout(() => { btn.innerHTML = `<svg class="icon sm"><use href="#i-copy"/></svg><span>Copy SQL</span>`; btn.classList.add('c-lav'); btn.classList.remove('c-mint'); }, 2200);
+  } else {
+    toast('Copy failed — select the text manually', 'err');
+  }
+});
+
+/* ================= diagnostics ================= */
+const diag = { lastError: '', csp: '', lastResult: '' };
+
+function diagReport() {
+  return [
+    'Prism diagnostics',
+    'page: ' + location.href,
+    'protocol: ' + location.protocol,
+    'endpoint: ' + endpoint(),
+    'signed in: ' + (state.user ? state.user.email : 'no'),
+    'images loaded: ' + state.images.length,
+    'collections loaded: ' + state.collections.length,
+    'csp: ' + (diag.csp || 'none'),
+    'last error: ' + (diag.lastError || 'none'),
+    'probes:\n' + ($('#dList') ? $('#dList').textContent : '')
+  ].join('\n');
+}
+
+async function selfTestUpload() {
+  const out = $('#dList');
+  const say = t => { out.textContent = t; };
+  if (!state.client) return say('No client — page not connected.');
+  if (!state.user) return say('Sign in first. Uploads need an account, and none is active.');
+  say('Testing storage…');
+  const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
+  const path = state.user.id + '/_selftest_' + Date.now() + '.png';
+  try {
+    const up = await state.client.storage.from(BUCKET).upload(path, new Blob([png], { type: 'image/png' }), { contentType: 'image/png', upsert: true });
+    if (up.error) return say('STORAGE UPLOAD FAILED — ' + describeErr(up.error));
+    const rm = await state.client.storage.from(BUCKET).remove([path]);
+    say('Storage upload OK (object written and removed).\n' + (rm.error ? 'cleanup warning: ' + describeErr(rm.error) : 'Cleanup OK.') + '\nNow testing the images table…');
+    const ins = await state.client.from('images').insert({
+      user_id: state.user.id, path: path, name: '_selftest', size: 0, collection_id: null
+    }).select().single();
+    if (ins.error) return say(out.textContent + '\nTABLE INSERT FAILED — ' + describeErr(ins.error));
+    const del = await state.client.from('images').delete().eq('id', ins.data.id);
+    say('Storage OK · table insert OK · cleanup ' + (del.error ? 'failed: ' + describeErr(del.error) : 'OK') + '\nUpload should work.');
+  } catch (e) {
+    say('EXCEPTION — ' + describeErr(e));
+  }
+}
+
+function paintDiag() {
+  $('#dOrigin').textContent = location.host || 'local file';
+  $('#dEndpoint').textContent = endpoint().replace(/^https?:\/\//, '');
+  if (!$('#dProxy').value) { try { $('#dProxy').value = localStorage.getItem('prism.endpoint') || ''; } catch (e) {} }
+  $('#dAuth').textContent = state.user ? (state.user.email || 'signed in') : 'signed out';
+  $('#dError').textContent = diag.lastError || (diag.csp ? 'CSP: ' + diag.csp : 'none');
+}
+
+function probe(label, url, opts, budget) {
+  const t0 = performance.now();
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), budget || 9000);
+  return fetch(url, Object.assign({ signal: ctrl.signal, cache: 'no-store' }, opts || {}))
+    .then(res => {
+      clearTimeout(timer);
+      const dt = Math.round(performance.now() - t0);
+      return { label, ok: true, status: res.status, type: res.type, detail: (res.status ? 'HTTP ' + res.status : 'opaque') + ' · ' + dt + 'ms' };
+    })
+    .catch(e => {
+      clearTimeout(timer);
+      const dt = Math.round(performance.now() - t0);
+      return { label, ok: false, detail: ((e && e.name) || 'Error') + ': ' + ((e && e.message) || e) + ' · ' + dt + 'ms' };
+    });
+}
+
+async function runDiag() {
+  const box = $('#dList'), verdict = $('#dVerdict');
+  box.textContent = 'running…';
+  verdict.className = 'verdict';
+  verdict.textContent = 'Probing…';
+
+  const out = [];
+  out.push(await probe('github.com  (control)', 'https://api.github.com/zen'));
+  out.push(await probe('cloudflare   (control)', 'https://www.cloudflare.com/cdn-cgi/trace'));
+  out.push(await probe('endpoint no-cors', endpoint() + '/auth/v1/health', { mode: 'no-cors' }));
+  out.push(await probe('endpoint + key', endpoint() + '/auth/v1/health', { headers: { apikey: SUPABASE_KEY } }));
+
+  box.textContent = out.map(p => (p.ok ? 'OK  ' : 'ERR ') + p.label + '  ' + p.detail).join('\n');
+
+  const control = out[0].ok || out[1].ok;
+  const noCors = out[2].ok;
+  const withKey = out[3].ok;
+
+  if (diag.csp) {
+    verdict.className = 'verdict bad';
+    verdict.textContent = 'This preview host blocks outside requests (CSP: ' + diag.csp + '). Host the page on your own https domain and reopen.';
+  } else if (!control) {
+    verdict.className = 'verdict bad';
+    verdict.textContent = 'Nothing can reach the internet from this page (both control sites failed). The VPN/proxy is not covering this browser, or the host blocks outbound requests.';
+  } else if (!noCors) {
+    verdict.className = 'verdict bad';
+    verdict.textContent = 'Control sites work, but ' + endpoint().replace(/^https?:\/\//, '') + ' is unreachable. That domain is blocked on this network — enter a proxy endpoint above, or switch network.';
+  } else if (!withKey) {
+    verdict.className = 'verdict bad';
+    verdict.textContent = 'The project is reachable without headers, but the request with the key fails — preflight/CORS is being interfered with (proxy, ad-blocker or a stale key).';
+  } else {
+    verdict.className = 'verdict good';
+    verdict.textContent = 'Network and key are fine. If the gallery still fails, it is a database policy problem.';
+  }
+  diag.lastResult = box.textContent;
+  paintDiag();
+}
+
+window.addEventListener('error', e => { if (e && e.message) diag.lastError = e.message; });
+window.addEventListener('unhandledrejection', e => {
+  const m = e && e.reason && (e.reason.message || e.reason.error_description) || '';
+  if (m) diag.lastError = m;
+});
+document.addEventListener('securitypolicyviolation', e => {
+  diag.csp = (e.violatedDirective || 'blocked') + ' → ' + (e.blockedURI || '?');
+  if ($('#diag').classList.contains('on')) paintDiag();
+});
+
+$('#diagBtn').addEventListener('click', () => {
+  const open = $('#diag').classList.toggle('on');
+  paintDiag();
+  if (open && !diag.lastResult) runDiag();
+});
+$('#diagClose').addEventListener('click', () => $('#diag').classList.remove('on'));
+$('#diagSave').addEventListener('click', () => {
+  const v = $('#dProxy').value.trim().replace(/\/+$/, '');
+  try {
+    if (v) localStorage.setItem('prism.endpoint', v);
+    else localStorage.removeItem('prism.endpoint');
+  } catch (e) {}
+  location.reload();
+});
+$('#diagTest').addEventListener('click', runDiag);
+$('#diagUpload').addEventListener('click', selfTestUpload);
+$('#diagCopy').addEventListener('click', async () => {
+  const txt = diagReport();
+  try { await navigator.clipboard.writeText(txt); toast('Report copied'); }
+  catch (e) { toast('Copy failed — long-press the list to select', 'err'); }
+});
+
+if (location.protocol === 'file:') {
+  document.body.classList.add('has-banner');
+  $('#localBanner').classList.add('on');
+  diag.lastError = 'page opened from file://';
+}
+$('#localBannerX').addEventListener('click', () => {
+  $('#localBanner').classList.remove('on');
+  document.body.classList.remove('has-banner');
+});
+
+boot();
+</script>
+</body>
+</html>
