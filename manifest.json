@@ -1,0 +1,18 @@
+{
+  "name": "Prism vault",
+  "short_name": "Prism",
+  "description": "Prism vault",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "theme_color": "#1f2937",
+  "background_color": "#ffffff",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://p3-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/5ec0af9fa2924b8a82f28799a81a09d8.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
